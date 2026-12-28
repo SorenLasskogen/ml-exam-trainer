@@ -1,0 +1,61 @@
+/* Routing, quizzes, speaking practice and saved progress. */
+{
+  const main = document.getElementById('main'), L = window.LESSONS, KEY = 'ml-exam-trainer-progress-1';
+  const DAYS = window.DAYS;
+  /* Progress lives only in this browser's localStorage. Nothing is sent anywhere. */
+  let st = { q: {}, s: {} };
+  try { st = { q: {}, s: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const allQ = () => L.flatMap(l => l.quiz.map(q => ({ ...q, l }))), allS = () => L.flatMap(l => l.say.map((s, i) => ({ id: l.id + i, q: s[0], a: s[1], l })));
+  const status = l => { const n = l.quiz.filter(q => st.q[q.id]).length, k = l.quiz.filter(q => st.q[q.id]?.[0]).length; return n ? `${k} of ${l.quiz.length} right` : `about ${l.mins} min`; };
+  const paintStatus = () => main.querySelectorAll('[data-st]').forEach(e => e.textContent = status(L.find(l => l.id === e.dataset.st)));
+
+  function quiz(box, qs, tag) {
+    qs.forEach(q => { const d = U.el('div', 'q', `<p>${esc(q.q)}</p>`), o = U.el('div', 'o'), w = U.el('p', 'why'); w.setAttribute('aria-live', 'polite'); let done = false;
+      shuffle(q.o).forEach(t => U.btn(o, esc(t), b => { if (done) return; done = true; const ok = t === q.o[0]; st.q[q.id] = [ok ? 1 : 0, Date.now()]; save(); o.querySelectorAll('button').forEach(x => { if (x.textContent === q.o[0]) x.classList.add('yes'); else if (x === b) x.classList.add('no'); x.disabled = x !== b && x.textContent !== q.o[0]; }); w.innerHTML = `<b>${ok ? 'Correct.' : 'Not this time. The answer is “' + esc(q.o[0]) + '”.'}</b> ${esc(q.why)}`; box.dispatchEvent(new Event('answered')); }));
+      d.append(o, w); d.append(U.el('small', '', (q.src ? `Based on Microsoft’s quiz ${q.src}` : 'Written for this site') + (tag ? `. Lesson: <a href="#${q.l.id}">${q.l.title}</a>` : ''))); box.append(d); });
+  }
+  const LV = ['Not yet', 'Shaky', 'Got it'];
+  function speak(box, items, tag) {
+    items.forEach(s => { const d = U.el('div', 'sp', `<details><summary>${esc(s.q)}</summary><p>${esc(s.a)}</p></details>`), r = U.row(d); const p = () => r.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', st.s[s.id]?.[0] === i)); LV.forEach((t, i) => U.btn(r, t, () => { st.s[s.id] = [i, Date.now()]; save(); p(); })); p(); if (tag) d.append(U.el('small', 'sm', `Lesson: <a href="#${s.l.id}">${s.l.title}</a>`)); box.append(d); });
+  }
+
+  function home() {
+    main.innerHTML = `<header class="band sun"><div class="in hero"><div><h1>Learn machine learning by playing with it</h1><p>Move the slider. You are looking at one of the most important ideas in machine learning: a model should learn the pattern, not the noise.</p><div class="row"><a class="btn main" href="#${(L.find(l => !l.quiz.some(q => st.q[q.id])) || L[0]).id}">${Object.keys(st.q).length ? 'Continue' : 'Start Day 1'}</a><a class="btn" href="#practice">Practise</a></div></div><div class="fig" data-viz="hero"></div></div></header>
+    <section class="band"><div class="in">${DAYS.map(d => { const ls = L.filter(l => l.day === d.n); return `<div class="day"><div><h2>Day ${d.n}</h2><p>${d.t}</p></div><ul class="les">${ls.map(l => `<li><a href="#${l.id}"><b>${l.title}</b><span>${l.idea}</span><span class="st" data-st="${l.id}">${status(l)}</span></a></li>`).join('')}</ul></div>`; }).join('')}</div></section>
+    <section class="band" style="background:var(--soft)"><div class="in"><h2>How to use a lesson</h2><div class="cards"><div><b>Play first</b><p>Guess what will happen, then try the task under “Try this”. Open “Why?” to check your explanation.</p></div><div><b>Say it out loud</b><p>Practise as if it were an oral exam. Answer each speaking question before you open the model answer.</p></div><div><b>Use the six points</b><p>Learning style and type, model, data and code, loss, metric, limitation. They give every answer the same clear order.</p></div><div><b>Then the quiz</b><p>Some questions are based on Microsoft’s free machine learning courses. Wrong answers come back under Practise.</p></div></div><p class="sm">The figures run small, real versions of the algorithms on simulated data. Your progress is saved only in this browser. Clearing the browser’s site data removes it.</p></div></section>`;
+  }
+  /* External pages open in a new tab, so the lesson and the figures stay as they are. */
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="http"]'); if (a) { a.target = '_blank'; a.rel = 'noopener'; } }, true);
+  const more = ls => ls ? `<p class="more"><b>Read more</b>${ls.map(([u, t]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</p>` : '';
+  function lesson(l) {
+    const i = L.indexOf(l), nx = L[i + 1], pv = L[i - 1];
+    main.innerHTML = `<header class="band sun"><div class="in"><h1>${l.title}</h1><p style="font-size:21px;max-width:46ch;margin:16px 0 8px">${l.idea}</p><p style="margin:0">Day ${l.day}, about ${l.mins} minutes.</p></div></header>
+    <section class="band"><div class="in">${l.parts.map((p, n) => `<div class="part${p.viz ? '' : ' wide'}"><div><h2>${p.h}</h2>${p.p}${p.tri ? `<div class="try"><b>Try this</b><ul>${p.tri.map((t, k) => `<li>${t}${WHY[p.viz]?.[k] ? `<details class="because"><summary>Why?</summary><p>${WHY[p.viz][k]}</p></details>` : ''}</li>`).join('')}</ul></div>` : ''}${more(LINKS[l.id]?.[n])}</div>${p.viz ? `<div class="fig" data-viz="${p.viz}"></div>` : ''}</div>`).join('')}</div></section>
+    <section class="band sun"><div class="in"><h2>Your answer in six points</h2><dl class="exam">${l.exam.map(e => `<div><dt>${e[0]}</dt><dd>${e[1]}</dd></div>`).join('')}</dl></div></section>
+    <section class="band"><div class="in"><h2>Say it out loud</h2><p>Answer first, then open the question to compare.</p><div id="sp"></div></div></section>
+    <section class="band" style="background:var(--soft)"><div class="in"><h2>Quiz</h2><div id="qz"></div><p id="sc" aria-live="polite" style="font-weight:700"></p><div class="foot">${pv ? `<a class="btn" href="#${pv.id}">Back: ${pv.title}</a>` : '<span></span>'}${nx ? `<a class="btn main" href="#${nx.id}">Next: ${nx.title}</a>` : `<a class="btn main" href="#practice">Practise everything</a>`}</div></div></section>`;
+    speak(main.querySelector('#sp'), l.say.map((s, k) => ({ id: l.id + k, q: s[0], a: s[1] })));
+    const qb = main.querySelector('#qz'); let n = 0; quiz(qb, l.quiz); qb.addEventListener('answered', () => { if (++n === l.quiz.length) main.querySelector('#sc').textContent = `You have ${l.quiz.filter(q => st.q[q.id][0]).length} of ${l.quiz.length} right.`; });
+  }
+  let tick = 0;
+  function practice() {
+    main.innerHTML = `<header class="band sun"><div class="in hero" style="align-items:start"><div><h1>Practise</h1><p>Give yourself about five minutes for each question. Draw one, start the clock and talk.</p></div><div class="fig"><p id="oq" style="font-size:23px;font-weight:700;line-height:1.3;min-height:3.9em;margin:0"></p><div class="timer" id="ot">5:00</div><div class="row" id="ob"></div><p id="oa" hidden></p></div></div></header>
+    <section class="band"><div class="in"><h2>Mixed quiz</h2><p id="qi"></p><div class="row" id="qb"></div><div id="qz"></div></div></section>
+    <section class="band" style="background:var(--soft)"><div class="in"><h2>Speaking questions to repeat</h2><p id="si"></p><div id="sp"></div></div></section>`;
+    const $ = i => main.querySelector('#' + i), S = allS(); let cur, left = 300;
+    const show = () => $('ot').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, stop = () => { clearInterval(tick); tick = 0; go.textContent = 'Start the clock'; };
+    const draw = () => { const w = shuffle(S).sort((a, b) => (st.s[a.id]?.[0] ?? 0) - (st.s[b.id]?.[0] ?? 0)).slice(0, Math.max(5, Math.ceil(S.length / 2))).filter(s => s.id !== cur?.id); cur = w[Math.floor(Math.random() * w.length)]; $('oq').textContent = cur.q; $('oa').hidden = true; left = 300; show(); };
+    const go = U.btn($('ob'), 'Start the clock', () => { if (tick) return stop(); go.textContent = 'Pause'; const end = Date.now() + left * 1000; tick = setInterval(() => { left = Math.max(0, Math.round((end - Date.now()) / 1000)); if (!$('ot')) return clearInterval(tick); show(); if (!left) stop(); }, 250); }, 'main');
+    U.btn($('ob'), 'Show a model answer', () => { $('oa').textContent = cur.a; $('oa').hidden = false; }); U.btn($('ob'), 'Another question', () => { stop(); draw(); }); draw();
+    const wrong = () => allQ().filter(q => st.q[q.id]?.[0] === 0); const run = qs => { $('qz').innerHTML = ''; quiz($('qz'), qs, true); };
+    U.btn($('qb'), 'Ten random questions', () => run(shuffle(allQ()).slice(0, 10)), 'main'); const wb = U.btn($('qb'), '', () => run(shuffle(wrong()))); const pw = () => { const n = wrong().length; wb.textContent = `Repeat what I got wrong (${n})`; wb.disabled = !n; $('qi').textContent = `${allQ().filter(q => st.q[q.id]?.[0]).length} of ${allQ().length} questions answered correctly so far.`; }; pw(); $('qz').addEventListener('answered', pw);
+    const weak = S.filter(s => st.s[s.id] && st.s[s.id][0] < 2); $('si').textContent = weak.length ? 'You marked these as “Not yet” or “Shaky”.' : 'Nothing here yet. Mark a speaking question in a lesson as “Not yet” or “Shaky” and it will show up here.'; speak($('sp'), weak, true);
+  }
+  let at = null;
+  const route = () => { const h = location.hash.slice(1), l = L.find(x => x.id === h), k = l ? h : h === 'practice' ? h : 'home'; clearInterval(tick); tick = 0; l ? lesson(l) : k === 'practice' ? practice() : home(); U.mount(main); if (at !== null) { scrollTo(0, 0); main.focus({ preventScroll: true }); } at = k; };
+  addEventListener('hashchange', route); route();
+}
