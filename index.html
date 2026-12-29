@@ -2,10 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><title>Machine learning exam trainer</title>
 <meta name="description" content="Learn the basics of machine learning with interactive figures, quizzes and speaking practice for an oral exam.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css"></head><body>
-<nav><a class="home" href="#home">Machine learning exam trainer</a><a href="#home">Lessons</a><a href="#practice">Practise</a></nav>
+<link rel="stylesheet" href="style.css">
+<script>try{const m=localStorage.getItem("ml-exam-trainer-mode");if(m==="dark"||m==="light")document.documentElement.dataset.mode=m}catch(e){}</script></head><body>
+<nav><a class="home" href="#home">Machine learning exam trainer</a><a href="#home">Lessons</a><a href="#practice">Practise</a><button id="mode" type="button"></button></nav>
 <main id="main" tabindex="-1" style="outline:0"></main>
 <script src="ml.js"></script><script src="ml2.js"></script><script src="ml3.js"></script><script src="ui.js"></script><script src="viz1.js"></script><script src="viz2.js"></script><script src="viz3.js"></script>
 <script>window.LESSONS=[];window.DAYS=[{n:1,t:'Regression, classification and the classic models. About five hours in total.'},{n:2,t:'Finding structure without labels, then neural networks. About four hours in total.'},{n:3,t:'Images, sound, a media example and a mock exam. About two and a half hours in total.'}]</script>
-<script src="day1.js"></script><script src="day2.js"></script><script src="day3.js"></script><script src="why.js"></script><script src="links.js"></script><script src="app.js"></script>
+<script src="day1.js"></script><script src="day2.js"></script><script src="day3.js"></script><script src="why.js"></script><script src="examples.js"></script><script src="links.js"></script><script src="app.js"></script>
 </body></html>

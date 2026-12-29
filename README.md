@@ -10,7 +10,7 @@ It is plain HTML, CSS and JavaScript with no build step. Open `index.html` in a 
 
 ## Progress
 
-Quiz answers and self-ratings are saved in each visitor's own browser with `localStorage`. Nothing is sent to a server. Clearing the browser's site data removes the progress.
+Quiz answers and self-ratings are saved in each visitor's own browser with `localStorage`. Nothing is sent to a server. The choice of light or dark mode is saved the same way. Clearing the browser's site data removes both.
 
 ## Files
 
@@ -18,6 +18,7 @@ Quiz answers and self-ratings are saved in each visitor's own browser with `loca
 | --- | --- |
 | `day1.js`, `day2.js`, `day3.js` | Lessons, speaking questions and quizzes |
 | `why.js` | Answers to the "Try this" tasks |
+| `examples.js` | The example in each section |
 | `links.js` | "Read more" links |
 | `viz1.js`, `viz2.js`, `viz3.js` | Interactive figures |
 | `ml.js`, `ml2.js`, `ml3.js` | Small versions of the algorithms |

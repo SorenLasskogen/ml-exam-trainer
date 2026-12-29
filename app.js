@@ -34,7 +34,7 @@
   function lesson(l) {
     const i = L.indexOf(l), nx = L[i + 1], pv = L[i - 1];
     main.innerHTML = `<header class="band sun"><div class="in"><h1>${l.title}</h1><p style="font-size:21px;max-width:46ch;margin:16px 0 8px">${l.idea}</p><p style="margin:0">Day ${l.day}, about ${l.mins} minutes.</p></div></header>
-    <section class="band"><div class="in">${l.parts.map((p, n) => `<div class="part${p.viz ? '' : ' wide'}"><div><h2>${p.h}</h2>${p.p}${p.tri ? `<div class="try"><b>Try this</b><ul>${p.tri.map((t, k) => `<li>${t}${WHY[p.viz]?.[k] ? `<details class="because"><summary>Why?</summary><p>${WHY[p.viz][k]}</p></details>` : ''}</li>`).join('')}</ul></div>` : ''}${more(LINKS[l.id]?.[n])}</div>${p.viz ? `<div class="fig" data-viz="${p.viz}"></div>` : ''}</div>`).join('')}</div></section>
+    <section class="band"><div class="in">${l.parts.map((p, n) => `<div class="part${p.viz ? '' : ' wide'}"><div><h2>${p.h}</h2>${p.p}${EXAMPLES[l.id]?.[n] ? `<div class="ex"><b class="exh">Example</b>${EXAMPLES[l.id][n]}</div>` : ''}${p.tri ? `<div class="try"><b>Try this</b><ul>${p.tri.map((t, k) => `<li>${t}${WHY[p.viz]?.[k] ? `<details class="because"><summary>Why?</summary><p>${WHY[p.viz][k]}</p></details>` : ''}</li>`).join('')}</ul></div>` : ''}${more(LINKS[l.id]?.[n])}</div>${p.viz ? `<div class="fig" data-viz="${p.viz}"></div>` : ''}</div>`).join('')}</div></section>
     <section class="band sun"><div class="in"><h2>Your answer in six points</h2><dl class="exam">${l.exam.map(e => `<div><dt>${e[0]}</dt><dd>${e[1]}</dd></div>`).join('')}</dl></div></section>
     <section class="band"><div class="in"><h2>Say it out loud</h2><p>Answer first, then open the question to compare.</p><div id="sp"></div></div></section>
     <section class="band" style="background:var(--soft)"><div class="in"><h2>Quiz</h2><div id="qz"></div><p id="sc" aria-live="polite" style="font-weight:700"></p><div class="foot">${pv ? `<a class="btn" href="#${pv.id}">Back: ${pv.title}</a>` : '<span></span>'}${nx ? `<a class="btn main" href="#${nx.id}">Next: ${nx.title}</a>` : `<a class="btn main" href="#practice">Practise everything</a>`}</div></div></section>`;
@@ -58,4 +58,11 @@
   let at = null;
   const route = () => { const h = location.hash.slice(1), l = L.find(x => x.id === h), k = l ? h : h === 'practice' ? h : 'home'; clearInterval(tick); tick = 0; l ? lesson(l) : k === 'practice' ? practice() : home(); U.mount(main); if (at !== null) { scrollTo(0, 0); main.focus({ preventScroll: true }); } at = k; };
   addEventListener('hashchange', route); route();
+
+  /* Light and dark mode. Without a choice, the page follows the device. Canvas figures listen for "modechange". */
+  const root = document.documentElement, mb = document.getElementById('mode'), dark = () => getComputedStyle(root).colorScheme === 'dark' || (getComputedStyle(root).colorScheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const MOON = '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>', SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  const paintMode = () => { const d = dark(); mb.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${d ? SUN : MOON}</svg>`; mb.title = d ? 'Switch to light mode' : 'Switch to dark mode'; mb.setAttribute('aria-label', mb.title); document.dispatchEvent(new Event('modechange')); };
+  mb.addEventListener('click', () => { const m = dark() ? 'light' : 'dark'; root.dataset.mode = m; try { localStorage.setItem('ml-exam-trainer-mode', m); } catch (e) {} paintMode(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintMode); new MutationObserver(paintMode).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); paintMode();
 }
