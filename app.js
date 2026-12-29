@@ -1,7 +1,7 @@
 /* Routing, quizzes, speaking practice and saved progress. */
 {
   const main = document.getElementById('main'), L = window.LESSONS, KEY = 'ml-exam-trainer-progress-1';
-  const DAYS = window.DAYS, root = document.documentElement;
+  const root = document.documentElement;
   /* Progress lives only in this browser's localStorage. Nothing is sent anywhere. */
   let st = { q: {}, s: {} };
   try { st = { q: {}, s: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
@@ -24,8 +24,8 @@
   }
 
   function home() {
-    main.innerHTML = `<header class="band sun"><div class="in hero"><div><h1>Learn machine learning by playing with it</h1><p>Move the slider. You are looking at one of the most important ideas in machine learning: a model should learn the pattern, not the noise.</p><div class="row"><a class="btn main" href="#${(L.find(l => !l.quiz.some(q => st.q[q.id])) || L[0]).id}">${Object.keys(st.q).length ? 'Continue' : 'Start Day 1'}</a><a class="btn" href="#practice">Practise</a></div></div><div class="fig" data-viz="hero"></div></div></header>
-    <section class="band"><div class="in">${DAYS.map(d => { const ls = L.filter(l => l.day === d.n); return `<div class="day"><div><h2>Day ${d.n}</h2><p>${d.t}</p></div><ul class="les">${ls.map(l => `<li><a href="#${l.id}"><b>${l.title}</b><span>${l.idea}</span><span class="st" data-st="${l.id}">${status(l)}</span></a></li>`).join('')}</ul></div>`; }).join('')}</div></section>
+    main.innerHTML = `<header class="band sun"><div class="in hero"><div><h1>Learn machine learning by playing with it</h1><p>Move the slider. You are looking at one of the most important ideas in machine learning: a model should learn the pattern, not the noise.</p><div class="row"><a class="btn main" href="#${(L.find(l => !l.quiz.some(q => st.q[q.id])) || L[0]).id}">${Object.keys(st.q).length ? 'Continue' : 'Start the first lesson'}</a><a class="btn" href="#practice">Practise</a></div></div><div class="fig" data-viz="hero"></div></div></header>
+    <section class="band"><div class="in"><div class="all"><div><h2>All lessons</h2><p>${L.length} short lessons. They build on each other, but you can start with the one you need.</p></div><ul class="les">${L.map(l => `<li><a href="#${l.id}"><b>${l.title}</b><span>${l.idea}</span><span class="st" data-st="${l.id}">${status(l)}</span></a></li>`).join('')}</ul></div></div></section>
     <section class="band" style="background:var(--soft)"><div class="in"><h2>How to use a lesson</h2><div class="cards"><div><b>Play first</b><p>Guess what will happen, then try the task under “Try this”. Open “Why?” to check your explanation. Point at an underlined bold word, or tap it, to see what it means.</p></div><div><b>Say it out loud</b><p>Practise as if it were an oral exam. Answer each speaking question before you open the model answer.</p></div><div><b>Use the six points</b><p>Learning style and type, model, data and code, loss, metric, limitation. They give every answer the same clear order.</p></div><div><b>Then the quiz</b><p>Some questions are based on Microsoft’s free machine learning courses. Wrong answers come back under Practise.</p></div></div><p class="sm">The figures run small, real versions of the algorithms on simulated data. Your progress is saved only in this browser. Clearing the browser’s site data removes it.</p></div></section>`;
   }
   /* External pages open in a new tab, so the lesson and the figures stay as they are. */
@@ -33,7 +33,7 @@
   const more = ls => ls ? `<p class="more"><b>Read more</b>${ls.map(([u, t]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</p>` : '';
   function lesson(l) {
     const i = L.indexOf(l), nx = L[i + 1], pv = L[i - 1];
-    main.innerHTML = `<header class="band sun"><div class="in"><h1>${l.title}</h1><p style="font-size:21px;max-width:46ch;margin:16px 0 8px">${l.idea}</p><p style="margin:0">Day ${l.day}, about ${l.mins} minutes.</p></div></header>
+    main.innerHTML = `<header class="band sun"><div class="in"><h1>${l.title}</h1><p style="font-size:21px;max-width:46ch;margin:16px 0 8px">${l.idea}</p><p style="margin:0">About ${l.mins} minutes.</p></div></header>
     <section class="band"><div class="in">${l.parts.map((p, n) => `<div class="part${p.viz ? '' : ' wide'}"><div><h2>${p.h}</h2>${p.p}${EXAMPLES[l.id]?.[n] ? `<div class="ex"><b class="exh">Example</b>${EXAMPLES[l.id][n]}</div>` : ''}${p.tri ? `<div class="try"><b>Try this</b><ul>${p.tri.map((t, k) => `<li>${t}${WHY[p.viz]?.[k] ? `<details class="because"><summary>Why?</summary><p>${WHY[p.viz][k]}</p></details>` : ''}</li>`).join('')}</ul></div>` : ''}${more(LINKS[l.id]?.[n])}</div>${p.viz ? `<div class="fig" data-viz="${p.viz}"></div>` : ''}</div>`).join('')}</div></section>
     <section class="band sun"><div class="in"><h2>Your answer in six points</h2><dl class="exam">${l.exam.map(e => `<div><dt>${e[0]}</dt><dd>${e[1]}</dd></div>`).join('')}</dl></div></section>
     <section class="band"><div class="in"><h2>Say it out loud</h2><p>Answer first, then open the question to compare.</p><div id="sp"></div></div></section>

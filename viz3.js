@@ -1,4 +1,4 @@
-/* Interactive figures for Day 3. */
+/* Interactive figures: detection, audio, poses and the mock exam. */
 {
   const { slider, btn, seg, row, read, say, key, chart, curve, f2, pct, el, VIZ } = U;
   const bx = (c, b, cls, st = '') => c.rect(b[0], b[1], b[2], b[3], cls, st);
@@ -74,6 +74,6 @@
     const pick = a => a[Math.floor(Math.random() * a.length)], S = (f) => LESSONS.filter(f).flatMap(l => l.say.map(q => ({ q: q[0], a: q[1], l }))), un = ['kmeans', 'mixtures', 'pca', 'autoencoders', 'media'], nn = ['neurons', 'training', 'cnn', 'detection', 'audio']; const N = ['Basics and supervised learning', 'Unsupervised learning', 'Neural networks, images and sound']; let Q, i, left, tm = 0;
     const st = el('p', 'step'), q = el('p', 'mq'), t = el('div', 'timer'), bs = row(r), a = el('p', 'say'); r.prepend(st, q, t); r.append(a); const show = () => t.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, stop = () => { clearInterval(tm); tm = 0; go.textContent = 'Start the clock'; };
     const go = btn(bs, 'Start the clock', () => { if (tm) return stop(); go.textContent = 'Pause'; const end = Date.now() + left * 1000; tm = setInterval(() => { if (!r.isConnected) return stop(); left = Math.max(0, Math.round((end - Date.now()) / 1000)); show(); if (!left) stop(); }, 250); }, 'main'); btn(bs, 'Show a model answer', () => { a.textContent = Q[i].a; }); const nx = btn(bs, 'Next question', () => { if (i < 2) { i++; load(); } else deal(); });
-    const load = () => { stop(); left = 300; show(); st.innerHTML = `Question ${i + 1} of 3. <b>${N[i]}</b>`; q.textContent = Q[i].q; a.textContent = ''; nx.textContent = i < 2 ? 'Next question' : 'New exam'; }, deal = () => { Q = [pick(S(l => l.day === 1)), pick(S(l => un.includes(l.id))), pick(S(l => nn.includes(l.id)))]; i = 0; load(); }; deal();
+    const load = () => { stop(); left = 300; show(); st.innerHTML = `Question ${i + 1} of 3. <b>${N[i]}</b>`; q.textContent = Q[i].q; a.textContent = ''; nx.textContent = i < 2 ? 'Next question' : 'New exam'; }, deal = () => { Q = [pick(S(l => !un.includes(l.id) && !nn.includes(l.id) && l.id !== 'rehearsal')), pick(S(l => un.includes(l.id))), pick(S(l => nn.includes(l.id)))]; i = 0; load(); }; deal();
   };
 }

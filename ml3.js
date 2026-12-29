@@ -1,4 +1,4 @@
-/* Algorithms for the Day 3 figures. */
+/* Algorithms for the detection and audio figures. */
 {
   /* Boxes are [x1, y1, x2, y2]. */
   ML.inter = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));

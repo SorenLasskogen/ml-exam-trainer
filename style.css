@@ -22,8 +22,8 @@ nav a{text-decoration:none;padding:12px 0}nav a:hover{text-decoration:underline}
 .hero>div:first-child p{font-size:19px;max-width:36ch;margin:18px 0 22px}
 .fig{background:var(--bg);color:var(--ink);border-radius:14px;padding:16px}
 .sun .fig{box-shadow:0 0 0 2px var(--onband)}
-.day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:12px 40px;padding:32px 0;border-top:2px solid var(--ink)}.day:first-of-type{border-top:0;padding-top:0}
-.day>div:first-child p{color:var(--mut)}
+.all{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:12px 40px;}
+.all>div:first-child p{color:var(--mut)}
 .les{list-style:none;margin:0;padding:0}.les li{margin:0;border-bottom:1px solid var(--line)}.les li:first-child{border-top:1px solid var(--line)}
 .les a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:13px 6px;text-decoration:none}.les a:hover{background:var(--soft)}.les b{font:600 19px/1.3 "Familjen Grotesk",sans-serif}.les span{color:var(--mut);font-size:15px}.les .st{grid-row:1/3;grid-column:2;align-self:center;text-align:right}
 .les .soon{padding:13px 6px;color:var(--mut)}
@@ -58,7 +58,7 @@ svg .f-a{fill:var(--a)}svg .f-b{fill:var(--b)}svg circle.f-a,svg circle.f-b,svg 
 .sp{border-top:1px solid var(--line);padding:20px 0}.sp summary{cursor:pointer;font-weight:700;font-size:19px;padding:4px 0}.sp details p{max-width:66ch;margin:10px 0}
 .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 .timer{font:700 60px/1 "Familjen Grotesk",sans-serif;font-variant-numeric:tabular-nums;margin:12px 0}
-@media(max-width:860px){.hero,.part,.day{grid-template-columns:minmax(0,1fr)}.hero>div:first-child p{max-width:none}}
+@media(max-width:860px){.hero,.part,.all{grid-template-columns:minmax(0,1fr)}.hero>div:first-child p{max-width:none}}
 @media(max-width:480px){.fig{padding:12px;border-radius:10px}.exam{grid-template-columns:minmax(0,1fr)}.hb.wide>div{grid-template-columns:112px minmax(0,1fr) 42px}nav{gap:14px;font-size:15px}table{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 :root{--d:light-dark(#9a5b00,#d79a2b);--e:light-dark(#7a3fd1,#a985ef);--f:light-dark(#b3267a,#e277b4);--g:light-dark(#4d6470,#9ab0bc);--h:light-dark(#6b7a00,#aebc3a)}

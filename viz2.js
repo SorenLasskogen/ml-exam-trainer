@@ -1,4 +1,4 @@
-/* Interactive figures for Day 2. */
+/* Interactive figures: clustering, PCA and neural networks. */
 {
   const { slider, btn, seg, row, read, say, key, chart, curve, f2, pct, el, VIZ } = U;
   const cols = ['f-a', 'f-b', 'f-c', 'f-d', 'f-e', 'f-f', 'f-g', 'f-h'];

@@ -1,4 +1,4 @@
-/* Algorithms for Day 2: clustering, mixtures, PCA, a small neural network, convolution. */
+/* Algorithms: clustering, mixtures, PCA, a small neural network, convolution. */
 {
   const d2 = (a, b) => a.reduce((s, v, j) => s + (v - b[j]) ** 2, 0);
   ML.assign = (P, C) => P.map(p => { let b = 0; C.forEach((c, i) => { if (d2(p, c) < d2(p, C[b])) b = i; }); return b; });

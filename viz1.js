@@ -1,4 +1,4 @@
-/* Interactive figures for Day 1. */
+/* Interactive figures: regression, classification and the classic models. */
 {
   const { slider, btn, seg, row, read, say, key, chart, curve, f2, pct, el, VIZ } = U;
 
