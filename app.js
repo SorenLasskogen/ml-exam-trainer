@@ -1,7 +1,7 @@
 /* Routing, quizzes, speaking practice and saved progress. */
 {
   const main = document.getElementById('main'), L = window.LESSONS, KEY = 'ml-exam-trainer-progress-1';
-  const DAYS = window.DAYS;
+  const DAYS = window.DAYS, root = document.documentElement;
   /* Progress lives only in this browser's localStorage. Nothing is sent anywhere. */
   let st = { q: {}, s: {} };
   try { st = { q: {}, s: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
@@ -26,7 +26,7 @@
   function home() {
     main.innerHTML = `<header class="band sun"><div class="in hero"><div><h1>Learn machine learning by playing with it</h1><p>Move the slider. You are looking at one of the most important ideas in machine learning: a model should learn the pattern, not the noise.</p><div class="row"><a class="btn main" href="#${(L.find(l => !l.quiz.some(q => st.q[q.id])) || L[0]).id}">${Object.keys(st.q).length ? 'Continue' : 'Start Day 1'}</a><a class="btn" href="#practice">Practise</a></div></div><div class="fig" data-viz="hero"></div></div></header>
     <section class="band"><div class="in">${DAYS.map(d => { const ls = L.filter(l => l.day === d.n); return `<div class="day"><div><h2>Day ${d.n}</h2><p>${d.t}</p></div><ul class="les">${ls.map(l => `<li><a href="#${l.id}"><b>${l.title}</b><span>${l.idea}</span><span class="st" data-st="${l.id}">${status(l)}</span></a></li>`).join('')}</ul></div>`; }).join('')}</div></section>
-    <section class="band" style="background:var(--soft)"><div class="in"><h2>How to use a lesson</h2><div class="cards"><div><b>Play first</b><p>Guess what will happen, then try the task under “Try this”. Open “Why?” to check your explanation.</p></div><div><b>Say it out loud</b><p>Practise as if it were an oral exam. Answer each speaking question before you open the model answer.</p></div><div><b>Use the six points</b><p>Learning style and type, model, data and code, loss, metric, limitation. They give every answer the same clear order.</p></div><div><b>Then the quiz</b><p>Some questions are based on Microsoft’s free machine learning courses. Wrong answers come back under Practise.</p></div></div><p class="sm">The figures run small, real versions of the algorithms on simulated data. Your progress is saved only in this browser. Clearing the browser’s site data removes it.</p></div></section>`;
+    <section class="band" style="background:var(--soft)"><div class="in"><h2>How to use a lesson</h2><div class="cards"><div><b>Play first</b><p>Guess what will happen, then try the task under “Try this”. Open “Why?” to check your explanation. Point at an underlined bold word, or tap it, to see what it means.</p></div><div><b>Say it out loud</b><p>Practise as if it were an oral exam. Answer each speaking question before you open the model answer.</p></div><div><b>Use the six points</b><p>Learning style and type, model, data and code, loss, metric, limitation. They give every answer the same clear order.</p></div><div><b>Then the quiz</b><p>Some questions are based on Microsoft’s free machine learning courses. Wrong answers come back under Practise.</p></div></div><p class="sm">The figures run small, real versions of the algorithms on simulated data. Your progress is saved only in this browser. Clearing the browser’s site data removes it.</p></div></section>`;
   }
   /* External pages open in a new tab, so the lesson and the figures stay as they are. */
   document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="http"]'); if (a) { a.target = '_blank'; a.rel = 'noopener'; } }, true);
@@ -38,9 +38,31 @@
     <section class="band sun"><div class="in"><h2>Your answer in six points</h2><dl class="exam">${l.exam.map(e => `<div><dt>${e[0]}</dt><dd>${e[1]}</dd></div>`).join('')}</dl></div></section>
     <section class="band"><div class="in"><h2>Say it out loud</h2><p>Answer first, then open the question to compare.</p><div id="sp"></div></div></section>
     <section class="band" style="background:var(--soft)"><div class="in"><h2>Quiz</h2><div id="qz"></div><p id="sc" aria-live="polite" style="font-weight:700"></p><div class="foot">${pv ? `<a class="btn" href="#${pv.id}">Back: ${pv.title}</a>` : '<span></span>'}${nx ? `<a class="btn main" href="#${nx.id}">Next: ${nx.title}</a>` : `<a class="btn main" href="#practice">Practise everything</a>`}</div></div></section>`;
+    terms(l);
     speak(main.querySelector('#sp'), l.say.map((s, k) => ({ id: l.id + k, q: s[0], a: s[1] })));
     const qb = main.querySelector('#qz'); let n = 0; quiz(qb, l.quiz); qb.addEventListener('answered', () => { if (++n === l.quiz.length) main.querySelector('#sc').textContent = `You have ${l.quiz.filter(q => st.q[q.id][0]).length} of ${l.quiz.length} right.`; });
   }
+  /* Bold words with an entry in terms.js show an explanation on hover, keyboard focus or tap. */
+  const tip = U.el('div', 'tip'); tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; document.body.append(tip);
+  let tipOn = null, tipT = 0;
+  const hideTip = () => { clearTimeout(tipT); if (tipOn) tipOn.removeAttribute('aria-describedby'); tipOn = null; tip.hidden = true; };
+  const showTip = b => {
+    clearTimeout(tipT); if (tipOn === b) return; hideTip(); tipOn = b; tip.textContent = b.dataset.tip; tip.hidden = false; b.setAttribute('aria-describedby', 'tip');
+    const r = b.getClientRects()[0], w = tip.offsetWidth, h = tip.offsetHeight, vw = root.clientWidth, up = r.top - h - 10 > 60;
+    tip.style.left = Math.max(12, Math.min(r.left, vw - w - 12)) + scrollX + 'px'; tip.style.top = (up ? r.top - h - 6 : b.getBoundingClientRect().bottom + 6) + scrollY + 'px';
+  };
+  const later = (f, ms) => { clearTimeout(tipT); tipT = setTimeout(f, ms); };
+  const terms = l => main.querySelectorAll('.part b').forEach(b => {
+    if (b.closest('.fig, .more') || b.matches('.exh, .try > b')) return;
+    const k = b.textContent.trim().toLowerCase().replace(/:$/, ''), t = TERMS[l.id + '/' + k] || TERMS[k]; if (!t) return;
+    b.className = 'term'; b.tabIndex = 0; b.dataset.tip = t;
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') later(() => showTip(b), 120); });
+    b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') later(hideTip, 200); });
+    b.addEventListener('focus', () => showTip(b)); b.addEventListener('blur', hideTip); b.addEventListener('click', () => showTip(b));
+  });
+  tip.addEventListener('pointerenter', () => clearTimeout(tipT)); tip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') later(hideTip, 200); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); }); addEventListener('resize', hideTip);
+  document.addEventListener('pointerdown', e => { if (tipOn && !e.target.closest('.term, .tip')) hideTip(); });
   let tick = 0;
   function practice() {
     main.innerHTML = `<header class="band sun"><div class="in hero" style="align-items:start"><div><h1>Practise</h1><p>Give yourself about five minutes for each question. Draw one, start the clock and talk.</p></div><div class="fig"><p id="oq" style="font-size:23px;font-weight:700;line-height:1.3;min-height:3.9em;margin:0"></p><div class="timer" id="ot">5:00</div><div class="row" id="ob"></div><p id="oa" hidden></p></div></div></header>
@@ -56,11 +78,11 @@
     const weak = S.filter(s => st.s[s.id] && st.s[s.id][0] < 2); $('si').textContent = weak.length ? 'You marked these as “Not yet” or “Shaky”.' : 'Nothing here yet. Mark a speaking question in a lesson as “Not yet” or “Shaky” and it will show up here.'; speak($('sp'), weak, true);
   }
   let at = null;
-  const route = () => { const h = location.hash.slice(1), l = L.find(x => x.id === h), k = l ? h : h === 'practice' ? h : 'home'; clearInterval(tick); tick = 0; l ? lesson(l) : k === 'practice' ? practice() : home(); U.mount(main); if (at !== null) { scrollTo(0, 0); main.focus({ preventScroll: true }); } at = k; };
+  const route = () => { hideTip(); const h = location.hash.slice(1), l = L.find(x => x.id === h), k = l ? h : h === 'practice' ? h : 'home'; clearInterval(tick); tick = 0; l ? lesson(l) : k === 'practice' ? practice() : home(); U.mount(main); if (at !== null) { scrollTo(0, 0); main.focus({ preventScroll: true }); } at = k; };
   addEventListener('hashchange', route); route();
 
   /* Light and dark mode. Without a choice, the page follows the device. Canvas figures listen for "modechange". */
-  const root = document.documentElement, mb = document.getElementById('mode'), dark = () => getComputedStyle(root).colorScheme === 'dark' || (getComputedStyle(root).colorScheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const mb = document.getElementById('mode'), dark = () => getComputedStyle(root).colorScheme === 'dark' || (getComputedStyle(root).colorScheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   const MOON = '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>', SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   const paintMode = () => { const d = dark(); mb.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${d ? SUN : MOON}</svg>`; mb.title = d ? 'Switch to light mode' : 'Switch to dark mode'; mb.setAttribute('aria-label', mb.title); document.dispatchEvent(new Event('modechange')); };
   mb.addEventListener('click', () => { const m = dark() ? 'light' : 'dark'; root.dataset.mode = m; try { localStorage.setItem('ml-exam-trainer-mode', m); } catch (e) {} paintMode(); });

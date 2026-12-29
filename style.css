@@ -77,3 +77,5 @@ svg .f-ink{fill:var(--ink)}.key .f-ink{background:var(--ink)}svg .bxl{fill:none;
 .ex{background:var(--soft);padding:14px 18px 4px;margin:20px 0}.ex .exh{display:block;font-family:"Familjen Grotesk",sans-serif;margin-bottom:4px}.ex p{margin:0 0 10px}.ex .scroll{margin:0 0 12px}.ex table{font-size:16px}
 @media(max-width:480px){.ex{padding:12px 14px 2px}.ex table{font-size:14px}.ex th,.ex td{padding-right:8px}}
 #mode{flex:none;width:44px;height:44px;margin:0 -10px 0 -8px;padding:0;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}#mode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.term{cursor:help;text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--mut)}.term:hover,.term[aria-describedby]{text-decoration-style:solid;text-decoration-color:currentColor}
+.tip{position:absolute;z-index:6;width:max-content;max-width:min(360px,calc(100vw - 24px));background:var(--ink);color:var(--bg);padding:12px 15px;border-radius:8px;font-size:16px;line-height:1.45;box-shadow:0 6px 24px #0005}

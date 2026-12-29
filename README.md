@@ -19,6 +19,7 @@ Quiz answers and self-ratings are saved in each visitor's own browser with `loca
 | `day1.js`, `day2.js`, `day3.js` | Lessons, speaking questions and quizzes |
 | `why.js` | Answers to the "Try this" tasks |
 | `examples.js` | The example in each section |
+| `terms.js` | Explanations of the bold words |
 | `links.js` | "Read more" links |
 | `viz1.js`, `viz2.js`, `viz3.js` | Interactive figures |
 | `ml.js`, `ml2.js`, `ml3.js` | Small versions of the algorithms |
